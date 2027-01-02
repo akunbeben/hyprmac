@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: A floating window that was minimized or hidden with its app could come back on the wrong display after its workspace had moved to another one.
+
 ## 0.6.0 (2027-01-01)
 
 - Added: in the scrolling layout, three fingers on the trackpad move the strip sideways. Add `gesture = 3, horizontal, scrollMove` to your config to turn it on. New configs have it.

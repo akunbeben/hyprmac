@@ -418,3 +418,18 @@ test "a display that returns beside a new one keeps its workspace to itself" {
     assert_sound(st)
     assert view(st, 5).monitor == 2 && at(st, 5).x > 1000.0
 }
+
+test "a minimized dialog goes along when its workspace opens on another display" {
+    let st = two_screens()
+    let _ = run(mut st, .Workspace(.Id(3)))
+    let _ = step(mut st, .WindowCreated(dialog(5, 300.0, 200.0)), 0)
+    assert view(st, 5).workspace == 3 && view(st, 5).monitor == 1
+    let _ = step(mut st, .WindowMinimized(5), 0)
+    let _ = run(mut st, .Workspace(.Id(1)))
+    let _ = run(mut st, .FocusMonitor(.Right))
+    let _ = run(mut st, .Workspace(.Id(3)))
+    let _ = step(mut st, .WindowDeminimized(5), 0)
+    assert view(st, 5).workspace == 3 && view(st, 5).monitor == 2
+    assert at(st, 5) == hm.Rect { x: 1300.0, y: 200.0, w: 200.0, h: 100.0 }
+    assert_sound(st)
+}

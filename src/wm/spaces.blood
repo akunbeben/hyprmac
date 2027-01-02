@@ -26,7 +26,13 @@ priv fn claim(mut st: State, ws: u32) {
     let s = space_index(st, ws)
     if !is_visible(st, ws) && st.spaces[s].order.len() == 0 {
         let here = active_space(st)
+        let a = st.mons[mon_of(st, ws)].info.usable
         st.spaces[s].monitor = bound_monitor(st, ws) ?? st.mons[st.active_mon].info.id
+        let b = st.mons[mon_of(st, ws)].info.usable
+        // Minimized and hidden windows are not in `order`, but they come back here.
+        for i in 0..st.wins.len() {
+            if st.wins[i].ws == ws { carry_rect(mut st, i, a, b) }
+        }
         st.spaces[s].park_right = ws > here
         st.spaces[s].home = 0
         st.spaces[s].home_shown = false
