@@ -418,3 +418,36 @@ test "a display that returns beside a new one keeps its workspace to itself" {
     assert_sound(st)
     assert view(st, 5).monitor == 2 && at(st, 5).x > 1000.0
 }
+
+test "moving a workspace under a scratchpad gives the scratchpad the keyboard" {
+    let st = State.new(hm.config.Config {}, [big(), aside()])
+    let _ = run(mut st, .Workspace(.Id(2)))
+    let _ = open(mut st, 2)
+    let _ = run(mut st, .MoveToSpecial { name: "notes", silent: false })
+    let _ = run(mut st, .Workspace(.Id(1)))
+    let _ = run(mut st, .Workspace(.Id(5)))
+    let _ = open(mut st, 5)
+    assert view(st, 5).monitor == 2 && rect(st, 2).is_some()
+    let out = step(mut st, .Reload(split_cfg()), LATER)
+    assert view(st, 5).monitor == 1 && rect(st, 2).is_some()
+    assert active(st) == 2 && orders(out) == "focus 2;"
+    assert orders(run(mut st, .KillActive)) == "close 2;"
+    assert_sound(st)
+}
+
+test "moving a workspace under a scratchpad raises all windows of the scratchpad" {
+    let st = State.new(hm.config.Config {}, [big(), aside()])
+    let _ = run(mut st, .Workspace(.Id(2)))
+    for wid in [2u32, 3] {
+        let _ = open(mut st, wid)
+        let _ = run(mut st, .MoveToSpecial { name: "notes", silent: false })
+    }
+    let _ = run(mut st, .Workspace(.Id(1)))
+    let _ = run(mut st, .Workspace(.Id(5)))
+    let _ = open(mut st, 5)
+    assert view(st, 5).monitor == 2 && rect(st, 2).is_some() && rect(st, 3).is_some()
+    let out = step(mut st, .Reload(split_cfg()), LATER)
+    assert view(st, 5).monitor == 1 && active(st) == 3
+    assert orders(out) == "raise 2;raise 3;focus 3;"
+    assert_sound(st)
+}

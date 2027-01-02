@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: When a workspace moved under an open scratchpad, keyboard shortcuts could act on the window underneath.
+
 ## 0.6.0 (2027-01-01)
 
 - Added: in the scrolling layout, three fingers on the trackpad move the strip sideways. Add `gesture = 3, horizontal, scrollMove` to your config to turn it on. New configs have it.

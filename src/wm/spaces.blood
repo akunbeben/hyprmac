@@ -258,6 +258,8 @@ priv fn assign_spaces(mut st: State, now: Vec<hm.Monitor>, mut out: Vec<hm.Effec
     if win_index(st, st.focused) is .Some(w) {
         if is_visible(st, st.wins[w].ws) {
             st.active_mon = mon_of(st, st.wins[w].ws)
+            let front = front_space(st, st.active_mon)
+            surface(mut st, front, mut out)
             return
         }
     }
